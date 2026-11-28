@@ -111,6 +111,54 @@
       transform: translateY(0);
     }
 
+    /* タイトルページの切り抜き写真 */
+    .title-cutout {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0;
+      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.14));
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s,
+                  transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+
+    body.loaded .title-cutout {
+      opacity: 1;
+    }
+
+    /* 左：袴 */
+    .cutout-hakama {
+      left: 7%;
+      top: 16%;
+      width: clamp(130px, 15vw, 220px);
+      transform: translateY(25px) rotate(-3deg);
+    }
+    body.loaded .cutout-hakama {
+      transform: translateY(0) rotate(-3deg);
+    }
+
+    /* 下中央：トラ */
+    .cutout-tiger {
+      left: 50%;
+      bottom: 3%;
+      width: clamp(220px, 28vw, 400px);
+      transform: translateX(-50%) translateY(25px);
+    }
+    body.loaded .cutout-tiger {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 右：ヘルメット */
+    .cutout-helmet {
+      right: 7%;
+      top: 24%;
+      width: clamp(125px, 14vw, 205px);
+      transform: translateY(25px) rotate(4deg);
+    }
+    body.loaded .cutout-helmet {
+      transform: translateY(0) rotate(4deg);
+    }
+    /* ▲▲▲ ここまで貼り付け ▲▲▲ */
+
     .hero-title {
       font-family: 'Oswald', sans-serif;
       font-weight: 600;
@@ -271,7 +319,11 @@
 
   <!-- 1. TITLE PAGE -->
   <section class="slide" data-season="title">
-    <div class="title-center">
+    <img src="images/yui_hakama.png" alt="" class="title-cutout cutout-hakama">
+    <img src="images/yui_tiger.png" alt="" class="title-cutout cutout-tiger">
+    <img src="images/yui_helmet.png" alt="" class="title-cutout cutout-helmet">
+
+    <div class="title-center" style="position: relative; z-index: 2;">
       <h1 class="hero-title">
         It's Yui's 23rd<br>
         Happy Birthday !!
