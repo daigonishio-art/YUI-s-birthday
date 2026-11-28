@@ -438,34 +438,49 @@
       }));
     }
 
-    // ローディング制御
+    // ローディング制御（きっちり2.0秒）
     window.addEventListener('DOMContentLoaded', () => {
       const loader = document.getElementById('loader');
       const percentEl = document.getElementById('loader-percent');
       const barEl = document.getElementById('loader-bar');
-      let progress = 0;
+      const duration = 2000;
+      const startTime = performance.now();
 
-      const timer = setInterval(() => {
-        progress += Math.floor(Math.random() * 12) + 6;
-        if (progress >= 100) {
-          progress = 100;
-          clearInterval(timer);
-          percentEl.textContent = 'LOADING 100%';
-          barEl.style.width = '100%';
+      function updateLoader(now) {
+        const elapsed = now - startTime;
+        const ratio = Math.min(elapsed / duration, 1);
+        const eased = 1 - Math.pow(1 - ratio, 2);
+        const progress = Math.floor(eased * 100);
 
+        percentEl.textContent = `LOADING ${progress}%`;
+        barEl.style.width = `${progress}%`;
+
+        if (ratio < 1) {
+          requestAnimationFrame(updateLoader);
+        } else {
           setTimeout(() => {
             loader.classList.add('fade-out');
             document.body.classList.add('loaded');
             isLoaded = true;
             currentSeason = 'title';
             spawnConfetti();
-          }, 350);
-        } else {
-          percentEl.textContent = `LOADING ${progress}%`;
-          barEl.style.width = `${progress}%`;
+          }, 150);
         }
-      }, 65);
+      }
+
+      requestAnimationFrame(updateLoader);
     });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && isLoaded) {
+          currentSeason = entry.target.dataset.season;
+          if (currentSeason === 'title' && confetti.length === 0) {
+            spawnConfetti();
+          }
+        }
+      });
+    }, { threshold: 0.6 });
 
       // 紙吹雪の描画
       if (confetti.length > 0) {
