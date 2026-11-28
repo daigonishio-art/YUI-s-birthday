@@ -138,15 +138,22 @@
       transform: translateY(0) rotate(-3deg);
     }
 
-    /* 下中央：トラ */
+    /* 下中央：トラ（10%拡大＋ホバーでクイッと動くトリガー） */
     .cutout-tiger {
       left: 50%;
       bottom: 3%;
       width: clamp(242px, 31vw, 440px);
+      pointer-events: auto;
+      cursor: pointer;
       transform: translateX(-50%) translateY(25px);
     }
     body.loaded .cutout-tiger {
       transform: translateX(-50%) translateY(0);
+    }
+    body.loaded .cutout-tiger:hover {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+      transform: translateX(-50%) translateY(-8px) scale(1.06) rotate(-2deg);
+      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.2));
     }
 
     /* 右：ヘルメット（下げて指差し位置調整） */
@@ -302,10 +309,10 @@
     /* CUTOUT写真の上に積もる雪キャップ */
     .cutout-snow-cap {
       position: absolute;
-      top: -6px;
-      left: 8%;
-      width: 84%;
-      height: 18px;
+      top: -15px;
+      left: 4%;
+      width: 92%;
+      height: 20px;
       z-index: 5;
       pointer-events: none;
       opacity: 0;
@@ -387,8 +394,7 @@
   <!-- 1. TITLE PAGE -->
   <section class="slide" data-season="title">
     <img src="images/yui_hakama.png" alt="" class="title-cutout cutout-hakama">
-    <img src="images/yui_tiger.png" alt="" class="title-cutout cutout-tiger" style="pointer-events: auto; cursor: pointer;" onclick="goNextSlide(this)">
-    
+    <img src="images/yui_tiger.png" alt="" class="title-cutout cutout-tiger" onclick="goNextSlide(this)">
     <img src="images/yui_helmet.png" alt="" class="title-cutout cutout-helmet">
 
     <div class="title-center" style="position: relative; z-index: 2;">
