@@ -333,6 +333,36 @@
       transition: all 0.3s ease;
     }
 
+    /* --- Spring: 画面下を走る車 --- */
+    .spring-car {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: clamp(110px, 12vw, 170px);
+      height: auto;
+      z-index: 15;
+      cursor: pointer;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.14));
+      animation: driveCar 14s linear infinite;
+      transition: filter 0.3s ease;
+    }
+
+    /* ホバーしたら車がピタッと止まって少し浮く */
+    .spring-car:hover {
+      animation-play-state: paused;
+      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.22));
+    }
+
+    /* 左から右へ走るアニメーション（右から左にしたい場合は 105vw と -200px を逆にする） */
+    @keyframes driveCar {
+      0% {
+        transform: translateX(-200px);
+      }
+      100% {
+        transform: translateX(105vw);
+      }
+    }
+
     /* 夏の山のシルエット装飾 */
     .summer-mountains {
       position: absolute;
@@ -459,6 +489,9 @@
         </div>
       </div>
     </div>
+
+    <!-- 画面下を走るブルーの車（クリックでSummerへ） -->
+    <img src="images/car_colored.png" alt="Spring Car" class="spring-car" onclick="goNextSlide(this)">
   </section>
 
   <!-- 4. 22'S SUMMER -->
