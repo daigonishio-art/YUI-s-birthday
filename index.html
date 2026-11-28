@@ -467,22 +467,6 @@
       }, 65);
     });
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting && isLoaded) {
-          currentSeason = entry.target.dataset.season;
-          if (currentSeason === 'title' && confetti.length === 0) {
-            spawnConfetti();
-          }
-        }
-      });
-    }, { threshold: 0.6 });
-
-    slides.forEach(s => observer.observe(s));
-
-    function drawParticles() {
-      ctx.clearRect(0, 0, width, height);
-
       // 紙吹雪の描画
       if (confetti.length > 0) {
         confetti.forEach((c) => {
