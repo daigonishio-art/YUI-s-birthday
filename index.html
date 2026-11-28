@@ -3,18 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>YUI'S 23rd — Happy Birthday</title>
-  <!-- Google Fonts: 参考画像風の極太コンデンスド書体 & ミニマルサンセリフ -->
+  <title>It's Yui's 23rd Birthday</title>
+  <!-- Google Fonts: 圧が強すぎない洗練されたサンセリフ & モノスペース -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&family=Space+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Mono&display=swap" rel="stylesheet">
   
   <style>
     :root {
       --bg-cream: #F6F4EC;
-      --ink-black: #1A1A1A;
-      --ink-muted: #6E6D68;
-      --border-line: rgba(26, 26, 26, 0.2);
+      --ink-black: #1C1C1A;
+      --ink-muted: #787670;
     }
 
     * {
@@ -27,9 +26,8 @@
       height: 100%;
       background-color: var(--bg-cream);
       color: var(--ink-black);
-      font-family: 'Inter', sans-serif;
+      font-family: 'Plus Jakarta Sans', sans-serif;
       overflow-x: hidden;
-      /* プレゼンのスライドのように1画面ずつピタッと止まる設定 */
       scroll-snap-type: y mandatory;
       scroll-behavior: smooth;
     }
@@ -45,116 +43,120 @@
       z-index: 1;
     }
 
-    /* 各スライド（セクション）の共通フレーム */
+    /* 各スライド（枠なし・全面クリームキャンバス） */
     section.slide {
       position: relative;
       width: 100vw;
       height: 100vh;
       scroll-snap-align: start;
       display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2.5rem;
-      z-index: 2;
-    }
-
-    /* 参考画像のデバイスフレーム風のインナー枠 */
-    .slide-frame {
-      position: relative;
-      width: 100%;
-      max-width: 1200px;
-      height: 100%;
-      max-height: 760px;
-      border: 1.5px solid var(--ink-black);
-      border-radius: 28px;
-      padding: 3rem 3.5rem;
-      display: flex;
       flex-direction: column;
       justify-content: space-between;
-      background: rgba(246, 244, 236, 0.45);
-      backdrop-filter: blur(2px);
+      padding: 3.5rem 5vw;
+      z-index: 2;
       overflow: hidden;
     }
 
-    /* スライド上部のヘッダーメタ情報 */
+    /* 上下のさりげないメタ情報 */
     .slide-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-family: 'Space Mono', monospace;
       font-size: 0.75rem;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
+      letter-spacing: 0.14em;
       color: var(--ink-muted);
     }
 
-    /* 極太メインタイポグラフィ */
+    /* タイトルページ用：余白を活かしたタイポグラフィ */
+    .title-center {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
     .hero-title {
-      font-family: 'Anton', sans-serif;
-      font-size: clamp(4rem, 10vw, 8.5rem);
-      line-height: 0.92;
-      letter-spacing: -0.01em;
-      text-transform: uppercase;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: clamp(3.5rem, 8.5vw, 7.5rem);
+      line-height: 1.05;
+      letter-spacing: 0.01em;
     }
 
+    .hero-title span.accent {
+      display: block;
+      font-weight: 500;
+      color: var(--ink-muted);
+      font-size: clamp(2.2rem, 5vw, 4.5rem);
+      margin-top: 0.4rem;
+    }
+
+    /* 季節セクションの見出し */
     .season-title {
-      font-family: 'Anton', sans-serif;
-      font-size: clamp(3.5rem, 8vw, 6.5rem);
-      line-height: 0.95;
-      text-transform: uppercase;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 600;
+      font-size: clamp(3rem, 7vw, 6rem);
+      line-height: 1.02;
+      letter-spacing: 0.01em;
     }
 
-    .subtitle {
-      margin-top: 1.25rem;
-      font-size: 1rem;
+    .season-desc {
+      margin-top: 1rem;
+      font-size: 0.95rem;
       line-height: 1.6;
-      max-width: 420px;
+      max-width: 360px;
       color: var(--ink-muted);
     }
 
     /* --- 切り抜き写真＆ホバーでその場ポップアップ --- */
+    .season-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: 1;
+      gap: 3rem;
+    }
+
     .collage-stage {
       position: relative;
       flex: 1;
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 2rem;
+      gap: 2.5rem;
     }
 
     .cutout-item {
       position: relative;
       cursor: pointer;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), z-index 0s;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       transform: rotate(var(--rot, -3deg));
     }
 
-    /* 切り抜きPNG用のドロップシャドウ */
     .cutout-item img {
       width: 240px;
       height: auto;
       display: block;
-      filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.14));
+      filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.12));
       transition: filter 0.4s ease;
     }
 
-    /* ホバー時のポップ演出 */
     .cutout-item:hover {
-      transform: rotate(0deg) scale(1.12) translateY(-10px);
+      transform: rotate(0deg) scale(1.1) translateY(-10px);
       z-index: 20;
     }
 
     .cutout-item:hover img {
-      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.22));
+      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.2));
     }
 
-    /* ホバー時にその場でフワッと出る情報カード */
     .pop-card {
       position: absolute;
       bottom: -18px;
       left: 50%;
       transform: translateX(-50%) translateY(12px) scale(0.95);
-      width: 260px;
+      width: 250px;
       background: var(--ink-black);
       color: var(--bg-cream);
       padding: 0.9rem 1.1rem;
@@ -162,7 +164,7 @@
       opacity: 0;
       pointer-events: none;
       transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
     }
 
     .cutout-item:hover .pop-card {
@@ -174,13 +176,13 @@
       font-family: 'Space Mono', monospace;
       font-size: 0.68rem;
       letter-spacing: 0.08em;
-      opacity: 0.7;
+      opacity: 0.65;
       margin-bottom: 0.25rem;
     }
 
     .pop-card .pop-text {
       font-size: 0.85rem;
-      line-height: 1.4;
+      line-height: 1.45;
     }
 
     /* 夏の山のシルエット装飾（SVG） */
@@ -189,34 +191,10 @@
       bottom: 0;
       left: 0;
       width: 100%;
-      height: 160px;
+      height: 180px;
       pointer-events: none;
-      opacity: 0.15;
-    }
-
-    /* 右側のスライドインジケーター（ドット） */
-    .slide-nav {
-      position: fixed;
-      right: 1.2rem;
-      top: 50%;
-      transform: translateY(-50%);
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-      z-index: 50;
-    }
-
-    .slide-nav a {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: rgba(26, 26, 26, 0.25);
-      transition: all 0.3s ease;
-    }
-
-    .slide-nav a.active {
-      background: var(--ink-black);
-      transform: scale(1.4);
+      opacity: 0.12;
+      z-index: 1;
     }
 
     /* パスワードセクション（??）用 */
@@ -254,238 +232,211 @@
 </head>
 <body>
 
-  <!-- 季節のパーティクル（雪・桜・紅葉）描画用 -->
+  <!-- 季節のパーティクル描画用 -->
   <canvas id="season-canvas"></canvas>
 
-  <!-- 右端のスライドナビゲーション -->
-  <nav class="slide-nav" id="slide-nav"></nav>
-
   <!-- 1. TITLE PAGE -->
-  <section class="slide" data-season="none" id="slide-1">
-    <div class="slide-frame">
-      <div class="slide-meta">
-        <span>DECEMBER 13, 2026</span>
-        <span>ARCHIVE OF 22</span>
-      </div>
-      <div>
-        <h1 class="hero-title">IT'S YUI'S 23RD<br>HAPPY BIRTHDAY !!</h1>
-        <p class="subtitle">A small visual archive of your 22nd year—four seasons, scattered memories, and what comes next.</p>
-      </div>
-      <div class="slide-meta">
-        <span>SCROLL TO EXPLORE ↓</span>
-        <span>01 / 08</span>
-      </div>
+  <section class="slide" data-season="none">
+    <div class="slide-meta">
+      <span>12.13.2026</span>
+      <span>22 → 23</span>
+    </div>
+    <div class="title-center">
+      <h1 class="hero-title">
+        It's Yui's 23rd Birthday !!
+        <span class="accent">Happy Birthday, Yui.</span>
+      </h1>
+    </div>
+    <div class="slide-meta">
+      <span>Scroll down ↓</span>
+      <span></span>
     </div>
   </section>
 
   <!-- 2. 22'S WINTER -->
-  <section class="slide" data-season="winter" id="slide-2">
-    <div class="slide-frame">
-      <div class="slide-meta">
-        <span>CHAPTER 01 — SNOWING</span>
-        <span>22'S WINTER</span>
+  <section class="slide" data-season="winter">
+    <div class="slide-meta">
+      <span>01 — Winter</span>
+      <span>Snowing</span>
+    </div>
+    <div class="season-body">
+      <div>
+        <h2 class="season-title">22's<br>Winter</h2>
+        <p class="season-desc">Cold air, warm lights, and the beginning of twenty-two.</p>
       </div>
-      <div style="display: flex; align-items: center; justify-content: space-between; flex: 1;">
-        <div>
-          <h2 class="season-title">22'S<br>WINTER</h2>
-          <p class="subtitle">Cold air, warm lights, and the beginning of twenty-two.</p>
-        </div>
-        <!-- 切り抜き写真サンプル（srcを透過PNGに差し替え） -->
-        <div class="collage-stage">
-          <div class="cutout-item" style="--rot: -4deg;">
-            <img src="https://placehold.co/240x300/1a1a1a/f6f4ec?text=CUTOUT+01" alt="Winter Memory 1">
-            <div class="pop-card">
-              <div class="pop-date">DEC 2025</div>
-              <div class="pop-text">First winter walk together. Hovering pops the story right here.</div>
-            </div>
+      <div class="collage-stage">
+        <div class="cutout-item" style="--rot: -4deg;">
+          <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=CUTOUT+01" alt="Winter Memory 1">
+          <div class="pop-card">
+            <div class="pop-date">DEC 2025</div>
+            <div class="pop-text">First winter walk together. Hovering pops the story right here.</div>
           </div>
-          <div class="cutout-item" style="--rot: 3deg;">
-            <img src="https://placehold.co/220x280/1a1a1a/f6f4ec?text=CUTOUT+02" alt="Winter Memory 2">
-            <div class="pop-card">
-              <div class="pop-date">JAN 2026</div>
-              <div class="pop-text">Late night coffee and endless talks.</div>
-            </div>
+        </div>
+        <div class="cutout-item" style="--rot: 3deg;">
+          <img src="https://placehold.co/220x280/1c1c1a/f6f4ec?text=CUTOUT+02" alt="Winter Memory 2">
+          <div class="pop-card">
+            <div class="pop-date">JAN 2026</div>
+            <div class="pop-text">Late night coffee and endless talks.</div>
           </div>
         </div>
       </div>
-      <div class="slide-meta">
-        <span>HOVER ON PHOTOS TO REVEAL</span>
-        <span>02 / 08</span>
-      </div>
+    </div>
+    <div class="slide-meta">
+      <span>Hover on photos</span>
+      <span>01 / 04</span>
     </div>
   </section>
 
   <!-- 3. 22'S SPRING -->
-  <section class="slide" data-season="spring" id="slide-3">
-    <div class="slide-frame">
-      <div class="slide-meta">
-        <span>CHAPTER 02 — SAKURA PETALS</span>
-        <span>22'S SPRING</span>
+  <section class="slide" data-season="spring">
+    <div class="slide-meta">
+      <span>02 — Spring</span>
+      <span>Sakura</span>
+    </div>
+    <div class="season-body">
+      <div>
+        <h2 class="season-title">22's<br>Spring</h2>
+        <p class="season-desc">New chapters, cherry blossoms drifting in the breeze.</p>
       </div>
-      <div style="display: flex; align-items: center; justify-content: space-between; flex: 1;">
-        <div>
-          <h2 class="season-title">22'S<br>SPRING</h2>
-          <p class="subtitle">New chapters, cherry blossoms drifting in the breeze.</p>
-        </div>
-        <div class="collage-stage">
-          <div class="cutout-item" style="--rot: 2deg;">
-            <img src="https://placehold.co/240x300/1a1a1a/f6f4ec?text=SPRING+01" alt="Spring Memory">
-            <div class="pop-card">
-              <div class="pop-date">APR 2026</div>
-              <div class="pop-text">Under the cherry trees. Everything felt brand new.</div>
-            </div>
+      <div class="collage-stage">
+        <div class="cutout-item" style="--rot: 2deg;">
+          <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=SPRING+01" alt="Spring Memory">
+          <div class="pop-card">
+            <div class="pop-date">APR 2026</div>
+            <div class="pop-text">Under the cherry trees. Everything felt brand new.</div>
           </div>
         </div>
       </div>
-      <div class="slide-meta">
-        <span>SEASON 02</span>
-        <span>03 / 08</span>
-      </div>
+    </div>
+    <div class="slide-meta">
+      <span></span>
+      <span>02 / 04</span>
     </div>
   </section>
 
   <!-- 4. 22'S SUMMER -->
-  <section class="slide" data-season="summer" id="slide-4">
-    <div class="slide-frame">
-      <div class="slide-meta">
-        <span>CHAPTER 03 — MOUNTAINS & SUN</span>
-        <span>22'S SUMMER</span>
+  <section class="slide" data-season="summer">
+    <div class="slide-meta">
+      <span>03 — Summer</span>
+      <span>Mountains</span>
+    </div>
+    <div class="season-body" style="z-index: 2;">
+      <div>
+        <h2 class="season-title">22's<br>Summer</h2>
+        <p class="season-desc">High peaks, deep green, and bright summer skies.</p>
       </div>
-      <div style="display: flex; align-items: center; justify-content: space-between; flex: 1; z-index: 2;">
-        <div>
-          <h2 class="season-title">22'S<br>SUMMER</h2>
-          <p class="subtitle">High peaks, deep green, and bright summer skies.</p>
-        </div>
-        <div class="collage-stage">
-          <div class="cutout-item" style="--rot: -3deg;">
-            <img src="https://placehold.co/240x300/1a1a1a/f6f4ec?text=SUMMER+01" alt="Summer Memory">
-            <div class="pop-card">
-              <div class="pop-date">AUG 2026</div>
-              <div class="pop-text">Mountain air and unforgettable summer views.</div>
-            </div>
+      <div class="collage-stage">
+        <div class="cutout-item" style="--rot: -3deg;">
+          <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=SUMMER+01" alt="Summer Memory">
+          <div class="pop-card">
+            <div class="pop-date">AUG 2026</div>
+            <div class="pop-text">Mountain air and unforgettable summer views.</div>
           </div>
         </div>
       </div>
-      <!-- 夏の山のミニマルSVG -->
-      <svg class="summer-mountains" viewBox="0 0 1200 200" preserveAspectRatio="none">
-        <path d="M0,200 L0,130 L220,40 L480,150 L760,20 L1050,140 L1200,70 L1200,200 Z" fill="#1A1A1A"/>
-      </svg>
-      <div class="slide-meta" style="z-index: 2;">
-        <span>SEASON 03</span>
-        <span>04 / 08</span>
-      </div>
+    </div>
+    <svg class="summer-mountains" viewBox="0 0 1200 200" preserveAspectRatio="none">
+      <path d="M0,200 L0,130 L220,40 L480,150 L760,20 L1050,140 L1200,70 L1200,200 Z" fill="#1C1C1A"/>
+    </svg>
+    <div class="slide-meta" style="z-index: 2;">
+      <span></span>
+      <span>03 / 04</span>
     </div>
   </section>
 
   <!-- 5. 22'S AUTUMN -->
-  <section class="slide" data-season="autumn" id="slide-5">
-    <div class="slide-frame">
-      <div class="slide-meta">
-        <span>CHAPTER 04 — AUTUMN LEAVES</span>
-        <span>22'S AUTUMN</span>
+  <section class="slide" data-season="autumn">
+    <div class="slide-meta">
+      <span>04 — Autumn</span>
+      <span>Falling Leaves</span>
+    </div>
+    <div class="season-body">
+      <div>
+        <h2 class="season-title">22's<br>Autumn</h2>
+        <p class="season-desc">Amber leaves falling softly as twenty-two winds down.</p>
       </div>
-      <div style="display: flex; align-items: center; justify-content: space-between; flex: 1;">
-        <div>
-          <h2 class="season-title">22'S<br>AUTUMN</h2>
-          <p class="subtitle">Amber leaves falling softly as twenty-two winds down.</p>
-        </div>
-        <div class="collage-stage">
-          <div class="cutout-item" style="--rot: 4deg;">
-            <img src="https://placehold.co/240x300/1a1a1a/f6f4ec?text=AUTUMN+01" alt="Autumn Memory">
-            <div class="pop-card">
-              <div class="pop-date">NOV 2026</div>
-              <div class="pop-text">Crimson leaves and quiet autumn afternoons.</div>
-            </div>
+      <div class="collage-stage">
+        <div class="cutout-item" style="--rot: 4deg;">
+          <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=AUTUMN+01" alt="Autumn Memory">
+          <div class="pop-card">
+            <div class="pop-date">NOV 2026</div>
+            <div class="pop-text">Crimson leaves and quiet autumn afternoons.</div>
           </div>
         </div>
       </div>
-      <div class="slide-meta">
-        <span>SEASON 04</span>
-        <span>05 / 08</span>
-      </div>
+    </div>
+    <div class="slide-meta">
+      <span></span>
+      <span>04 / 04</span>
     </div>
   </section>
 
   <!-- 6. NOW YOU ARE 23 -->
-  <section class="slide" data-season="none" id="slide-6">
-    <div class="slide-frame">
-      <div class="slide-meta">
-        <span>PRESENT</span>
-        <span>MILESTONE</span>
-      </div>
-      <div>
-        <h2 class="hero-title">NOW YOU<br>ARE 23 !!</h2>
-        <p class="subtitle">May this year bring you even more laughter, bold adventures, and quiet happiness.</p>
-      </div>
-      <div class="slide-meta">
-        <span>12.13</span>
-        <span>06 / 08</span>
-      </div>
+  <section class="slide" data-season="none">
+    <div class="slide-meta">
+      <span>Present</span>
+      <span>12.13</span>
+    </div>
+    <div>
+      <h2 class="hero-title">Now you are 23 !!</h2>
+      <p class="season-desc">May this year bring you even more laughter, bold adventures, and quiet happiness.</p>
+    </div>
+    <div class="slide-meta">
+      <span></span>
+      <span></span>
     </div>
   </section>
 
   <!-- 7. ?? (SECRET / PASSWORD) -->
-  <section class="slide" data-season="none" id="slide-7">
-    <div class="slide-frame">
-      <div class="slide-meta">
-        <span>LOCKED CHAPTER</span>
-        <span>??</span>
+  <section class="slide" data-season="none">
+    <div class="slide-meta">
+      <span>Locked</span>
+      <span>??</span>
+    </div>
+    <div>
+      <h2 class="season-title">One more thing...</h2>
+      <p class="season-desc">Enter the passcode to unlock what's waiting for you.</p>
+      <div class="secret-box">
+        <input type="password" id="pass-input" class="secret-input" placeholder="Passcode">
+        <button class="secret-btn" onclick="unlockSecret()">Unlock →</button>
       </div>
-      <div>
-        <h2 class="season-title">ONE MORE<br>THING...</h2>
-        <p class="subtitle">Enter the secret passcode to unlock what's waiting for you.</p>
-        <div class="secret-box">
-          <input type="password" id="pass-input" class="secret-input" placeholder="PASSCODE (e.g. 1213)">
-          <button class="secret-btn" onclick="unlockSecret()">UNLOCK →</button>
-        </div>
-        <p id="secret-msg" style="margin-top: 1.5rem; font-weight: 500; display: none;">
-          🎟️ Ticket Unlocked: Dinner & Weekend Trip — Ready whenever you are!
-        </p>
-      </div>
-      <div class="slide-meta">
-        <span>HINT: YOUR DAY</span>
-        <span>07 / 08</span>
-      </div>
+      <p id="secret-msg" style="margin-top: 1.5rem; font-weight: 500; display: none;">
+        🎟️ Ticket Unlocked: Dinner & Weekend Trip — Ready whenever you are!
+      </p>
+    </div>
+    <div class="slide-meta">
+      <span>Hint: 1213</span>
+      <span></span>
     </div>
   </section>
 
   <!-- 8. END CREDIT -->
-  <section class="slide" data-season="none" id="slide-8">
-    <div class="slide-frame" style="justify-content: center; text-align: center; align-items: center;">
-      <div class="slide-meta" style="position: absolute; top: 3rem; width: calc(100% - 7rem);">
-        <span>FIN.</span>
-        <span>08 / 08</span>
-      </div>
-      <p style="font-family: 'Space Mono', monospace; font-size: 0.8rem; letter-spacing: 0.15em; margin-bottom: 1rem;">DIRECTED & CRAFTED FOR</p>
-      <h2 class="hero-title" style="margin-bottom: 2rem;">YUI</h2>
-      <p style="font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--ink-muted);">
-        PRODUCED BY DAIGO • DECEMBER 2026<br>
-        ALL MEMORIES RESERVED.
+  <section class="slide" data-season="none">
+    <div class="slide-meta">
+      <span>Fin.</span>
+      <span></span>
+    </div>
+    <div style="text-align: center;">
+      <p style="font-family: 'Space Mono', monospace; font-size: 0.8rem; letter-spacing: 0.15em; color: var(--ink-muted); margin-bottom: 1rem;">FOR</p>
+      <h2 class="hero-title" style="margin-bottom: 2rem;">Yui</h2>
+      <p style="font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--ink-muted); line-height: 1.8;">
+        Produced by Daigo • December 2026<br>
+        All memories reserved.
       </p>
+    </div>
+    <div class="slide-meta">
+      <span></span>
+      <span></span>
     </div>
   </section>
 
   <script>
-    // 1. スライドナビゲーションと現在の季節の検知
     const slides = document.querySelectorAll('.slide');
-    const nav = document.getElementById('slide-nav');
     let currentSeason = 'none';
-
-    slides.forEach((slide, idx) => {
-      const dot = document.createElement('a');
-      dot.href = `#${slide.id}`;
-      if (idx === 0) dot.classList.add('active');
-      nav.appendChild(dot);
-    });
-
-    const dots = nav.querySelectorAll('a');
 
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
-          const index = Array.from(slides).indexOf(entry.target);
-          dots.forEach(d => d.classList.remove('active'));
-          if (dots[index]) dots[index].classList.add('active');
           currentSeason = entry.target.dataset.season;
         }
       });
@@ -493,7 +444,6 @@
 
     slides.forEach(s => observer.observe(s));
 
-    // 2. 季節パーティクルシステム（冬：雪 / 春：桜 / 秋：紅葉）
     const canvas = document.getElementById('season-canvas');
     const ctx = canvas.getContext('2d');
     let width, height;
@@ -533,7 +483,6 @@
           ctx.rotate(p.angle);
 
           if (currentSeason === 'winter') {
-            // 白い雪（クリーム背景に映えるよう少し影付き）
             ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
             ctx.shadowColor = 'rgba(0, 0, 0, 0.08)';
             ctx.shadowBlur = 4;
@@ -541,13 +490,11 @@
             ctx.arc(0, 0, p.r, 0, Math.PI * 2);
             ctx.fill();
           } else if (currentSeason === 'spring') {
-            // 桜の花びら
             ctx.fillStyle = 'rgba(244, 180, 194, 0.75)';
             ctx.beginPath();
             ctx.ellipse(0, 0, p.r * 1.6, p.r * 0.9, 0, 0, Math.PI * 2);
             ctx.fill();
           } else if (currentSeason === 'autumn') {
-            // 紅葉・落ち葉（テラコッタ＆アンバー）
             ctx.fillStyle = p.r > 4 ? 'rgba(198, 81, 47, 0.75)' : 'rgba(218, 152, 56, 0.75)';
             ctx.beginPath();
             ctx.ellipse(0, 0, p.r * 1.8, p.r, 0, 0, Math.PI * 2);
@@ -560,7 +507,6 @@
     }
     drawParticles();
 
-    // 3. パスワード解除ギミック（??セクション）
     function unlockSecret() {
       const val = document.getElementById('pass-input').value;
       const msg = document.getElementById('secret-msg');
