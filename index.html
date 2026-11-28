@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>It's Yui's 23rd Birthday</title>
-  <!-- Google Fonts: 圧が強すぎない洗練されたサンセリフ & モノスペース -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Mono&display=swap" rel="stylesheet">
@@ -32,7 +31,48 @@
       scroll-behavior: smooth;
     }
 
-    /* 背景の季節パーティクル用キャンバス */
+    /* ローディングオーバーレイ */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background-color: var(--bg-cream);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.8s;
+    }
+
+    #loader.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      color: var(--ink-black);
+    }
+
+    .loader-bar-wrap {
+      width: 180px;
+      height: 1.5px;
+      background: rgba(28, 28, 26, 0.15);
+      overflow: hidden;
+    }
+
+    .loader-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--ink-black);
+      transition: width 0.08s linear;
+    }
+
+    /* 背景パーティクル＆紙吹雪用キャンバス */
     #season-canvas {
       position: fixed;
       top: 0;
@@ -40,10 +80,10 @@
       width: 100vw;
       height: 100vh;
       pointer-events: none;
-      z-index: 1;
+      z-index: 10;
     }
 
-    /* 各スライド（枠なし・全面クリームキャンバス） */
+    /* 各スライド */
     section.slide {
       position: relative;
       width: 100vw;
@@ -51,29 +91,22 @@
       scroll-snap-align: start;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: 3.5rem 5vw;
+      justify-content: center;
+      padding: 4rem 6vw;
       z-index: 2;
       overflow: hidden;
     }
 
-    /* 上下のさりげないメタ情報 */
-    .slide-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.75rem;
-      letter-spacing: 0.14em;
-      color: var(--ink-muted);
+    /* タイトル出現アニメーション用 */
+    .title-center {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* タイトルページ用：余白を活かしたタイポグラフィ */
-    .title-center {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      justify-content: center;
+    body.loaded .title-center {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     .hero-title {
@@ -92,7 +125,6 @@
       margin-top: 0.4rem;
     }
 
-    /* 季節セクションの見出し */
     .season-title {
       font-family: 'Oswald', sans-serif;
       font-weight: 600;
@@ -101,20 +133,12 @@
       letter-spacing: 0.01em;
     }
 
-    .season-desc {
-      margin-top: 1rem;
-      font-size: 0.95rem;
-      line-height: 1.6;
-      max-width: 360px;
-      color: var(--ink-muted);
-    }
-
-    /* --- 切り抜き写真＆ホバーでその場ポップアップ --- */
+    /* 切り抜き写真＆ホバーポップアップ */
     .season-body {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex: 1;
+      width: 100%;
       gap: 3rem;
     }
 
@@ -185,7 +209,7 @@
       line-height: 1.45;
     }
 
-    /* 夏の山のシルエット装飾（SVG） */
+    /* 夏の山のシルエット装飾 */
     .summer-mountains {
       position: absolute;
       bottom: 0;
@@ -232,105 +256,82 @@
 </head>
 <body>
 
-  <!-- 季節のパーティクル描画用 -->
+  <!-- ローディング画面 -->
+  <div id="loader">
+    <div class="loader-text" id="loader-percent">LOADING 0%</div>
+    <div class="loader-bar-wrap">
+      <div class="loader-bar" id="loader-bar"></div>
+    </div>
+  </div>
+
+  <!-- パーティクル＆紙吹雪キャンバス -->
   <canvas id="season-canvas"></canvas>
 
   <!-- 1. TITLE PAGE -->
-  <section class="slide" data-season="none">
-    <div class="slide-meta">
-      <span>12.13.2026</span>
-      <span>22 → 23</span>
-    </div>
+  <section class="slide" data-season="title">
     <div class="title-center">
       <h1 class="hero-title">
         It's Yui's 23rd Birthday !!
         <span class="accent">Happy Birthday, Yui.</span>
       </h1>
     </div>
-    <div class="slide-meta">
-      <span>Scroll down ↓</span>
-      <span></span>
-    </div>
   </section>
 
   <!-- 2. 22'S WINTER -->
   <section class="slide" data-season="winter">
-    <div class="slide-meta">
-      <span>01 — Winter</span>
-      <span>Snowing</span>
-    </div>
     <div class="season-body">
       <div>
         <h2 class="season-title">22's<br>Winter</h2>
-        <p class="season-desc">Cold air, warm lights, and the beginning of twenty-two.</p>
       </div>
       <div class="collage-stage">
         <div class="cutout-item" style="--rot: -4deg;">
           <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=CUTOUT+01" alt="Winter Memory 1">
           <div class="pop-card">
             <div class="pop-date">DEC 2025</div>
-            <div class="pop-text">First winter walk together. Hovering pops the story right here.</div>
+            <div class="pop-text">Caption here.</div>
           </div>
         </div>
         <div class="cutout-item" style="--rot: 3deg;">
           <img src="https://placehold.co/220x280/1c1c1a/f6f4ec?text=CUTOUT+02" alt="Winter Memory 2">
           <div class="pop-card">
             <div class="pop-date">JAN 2026</div>
-            <div class="pop-text">Late night coffee and endless talks.</div>
+            <div class="pop-text">Caption here.</div>
           </div>
         </div>
       </div>
-    </div>
-    <div class="slide-meta">
-      <span>Hover on photos</span>
-      <span>01 / 04</span>
     </div>
   </section>
 
   <!-- 3. 22'S SPRING -->
   <section class="slide" data-season="spring">
-    <div class="slide-meta">
-      <span>02 — Spring</span>
-      <span>Sakura</span>
-    </div>
     <div class="season-body">
       <div>
         <h2 class="season-title">22's<br>Spring</h2>
-        <p class="season-desc">New chapters, cherry blossoms drifting in the breeze.</p>
       </div>
       <div class="collage-stage">
         <div class="cutout-item" style="--rot: 2deg;">
           <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=SPRING+01" alt="Spring Memory">
           <div class="pop-card">
             <div class="pop-date">APR 2026</div>
-            <div class="pop-text">Under the cherry trees. Everything felt brand new.</div>
+            <div class="pop-text">Caption here.</div>
           </div>
         </div>
       </div>
-    </div>
-    <div class="slide-meta">
-      <span></span>
-      <span>02 / 04</span>
     </div>
   </section>
 
   <!-- 4. 22'S SUMMER -->
   <section class="slide" data-season="summer">
-    <div class="slide-meta">
-      <span>03 — Summer</span>
-      <span>Mountains</span>
-    </div>
     <div class="season-body" style="z-index: 2;">
       <div>
         <h2 class="season-title">22's<br>Summer</h2>
-        <p class="season-desc">High peaks, deep green, and bright summer skies.</p>
       </div>
       <div class="collage-stage">
         <div class="cutout-item" style="--rot: -3deg;">
           <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=SUMMER+01" alt="Summer Memory">
           <div class="pop-card">
             <div class="pop-date">AUG 2026</div>
-            <div class="pop-text">Mountain air and unforgettable summer views.</div>
+            <div class="pop-text">Caption here.</div>
           </div>
         </div>
       </div>
@@ -338,84 +339,49 @@
     <svg class="summer-mountains" viewBox="0 0 1200 200" preserveAspectRatio="none">
       <path d="M0,200 L0,130 L220,40 L480,150 L760,20 L1050,140 L1200,70 L1200,200 Z" fill="#1C1C1A"/>
     </svg>
-    <div class="slide-meta" style="z-index: 2;">
-      <span></span>
-      <span>03 / 04</span>
-    </div>
   </section>
 
   <!-- 5. 22'S AUTUMN -->
   <section class="slide" data-season="autumn">
-    <div class="slide-meta">
-      <span>04 — Autumn</span>
-      <span>Falling Leaves</span>
-    </div>
     <div class="season-body">
       <div>
         <h2 class="season-title">22's<br>Autumn</h2>
-        <p class="season-desc">Amber leaves falling softly as twenty-two winds down.</p>
       </div>
       <div class="collage-stage">
         <div class="cutout-item" style="--rot: 4deg;">
           <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=AUTUMN+01" alt="Autumn Memory">
           <div class="pop-card">
             <div class="pop-date">NOV 2026</div>
-            <div class="pop-text">Crimson leaves and quiet autumn afternoons.</div>
+            <div class="pop-text">Caption here.</div>
           </div>
         </div>
       </div>
-    </div>
-    <div class="slide-meta">
-      <span></span>
-      <span>04 / 04</span>
     </div>
   </section>
 
   <!-- 6. NOW YOU ARE 23 -->
   <section class="slide" data-season="none">
-    <div class="slide-meta">
-      <span>Present</span>
-      <span>12.13</span>
-    </div>
     <div>
       <h2 class="hero-title">Now you are 23 !!</h2>
-      <p class="season-desc">May this year bring you even more laughter, bold adventures, and quiet happiness.</p>
-    </div>
-    <div class="slide-meta">
-      <span></span>
-      <span></span>
     </div>
   </section>
 
   <!-- 7. ?? (SECRET / PASSWORD) -->
   <section class="slide" data-season="none">
-    <div class="slide-meta">
-      <span>Locked</span>
-      <span>??</span>
-    </div>
     <div>
-      <h2 class="season-title">One more thing...</h2>
-      <p class="season-desc">Enter the passcode to unlock what's waiting for you.</p>
+      <h2 class="season-title">??</h2>
       <div class="secret-box">
         <input type="password" id="pass-input" class="secret-input" placeholder="Passcode">
         <button class="secret-btn" onclick="unlockSecret()">Unlock →</button>
       </div>
       <p id="secret-msg" style="margin-top: 1.5rem; font-weight: 500; display: none;">
-        🎟️ Ticket Unlocked: Dinner & Weekend Trip — Ready whenever you are!
+        Unlocked.
       </p>
-    </div>
-    <div class="slide-meta">
-      <span>Hint: 1213</span>
-      <span></span>
     </div>
   </section>
 
   <!-- 8. END CREDIT -->
   <section class="slide" data-season="none">
-    <div class="slide-meta">
-      <span>Fin.</span>
-      <span></span>
-    </div>
     <div style="text-align: center;">
       <p style="font-family: 'Space Mono', monospace; font-size: 0.8rem; letter-spacing: 0.15em; color: var(--ink-muted); margin-bottom: 1rem;">FOR</p>
       <h2 class="hero-title" style="margin-bottom: 2rem;">Yui</h2>
@@ -424,25 +390,12 @@
         All memories reserved.
       </p>
     </div>
-    <div class="slide-meta">
-      <span></span>
-      <span></span>
-    </div>
   </section>
 
   <script>
     const slides = document.querySelectorAll('.slide');
     let currentSeason = 'none';
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          currentSeason = entry.target.dataset.season;
-        }
-      });
-    }, { threshold: 0.6 });
-
-    slides.forEach(s => observer.observe(s));
+    let isLoaded = false;
 
     const canvas = document.getElementById('season-canvas');
     const ctx = canvas.getContext('2d');
@@ -455,6 +408,7 @@
     window.addEventListener('resize', resize);
     resize();
 
+    // 季節パーティクル
     const particles = Array.from({ length: 45 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
@@ -465,10 +419,91 @@
       spin: (Math.random() - 0.5) * 0.03
     }));
 
+    // タイトル用紙吹雪（Confetti）
+    const confettiColors = ['#D4AF37', '#C85A32', '#6B8E6B', '#1C1C1A', '#E29578'];
+    let confetti = [];
+
+    function spawnConfetti() {
+      confetti = Array.from({ length: 90 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * -height * 0.6 - 20,
+        w: Math.random() * 8 + 5,
+        h: Math.random() * 4 + 3,
+        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+        speedY: Math.random() * 2.5 + 1.5,
+        speedX: (Math.random() - 0.5) * 2,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.1,
+        tilt: Math.random() * Math.PI
+      }));
+    }
+
+    // ローディング制御
+    window.addEventListener('DOMContentLoaded', () => {
+      const loader = document.getElementById('loader');
+      const percentEl = document.getElementById('loader-percent');
+      const barEl = document.getElementById('loader-bar');
+      let progress = 0;
+
+      const timer = setInterval(() => {
+        progress += Math.floor(Math.random() * 12) + 6;
+        if (progress >= 100) {
+          progress = 100;
+          clearInterval(timer);
+          percentEl.textContent = 'LOADING 100%';
+          barEl.style.width = '100%';
+
+          setTimeout(() => {
+            loader.classList.add('fade-out');
+            document.body.classList.add('loaded');
+            isLoaded = true;
+            currentSeason = 'title';
+            spawnConfetti();
+          }, 350);
+        } else {
+          percentEl.textContent = `LOADING ${progress}%`;
+          barEl.style.width = `${progress}%`;
+        }
+      }, 65);
+    });
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && isLoaded) {
+          currentSeason = entry.target.dataset.season;
+          if (currentSeason === 'title' && confetti.length === 0) {
+            spawnConfetti();
+          }
+        }
+      });
+    }, { threshold: 0.6 });
+
+    slides.forEach(s => observer.observe(s));
+
     function drawParticles() {
       ctx.clearRect(0, 0, width, height);
 
-      if (currentSeason !== 'none' && currentSeason !== 'summer') {
+      // 紙吹雪の描画
+      if (confetti.length > 0) {
+        confetti.forEach((c) => {
+          c.y += c.speedY;
+          c.x += c.speedX + Math.sin(c.angle) * 0.6;
+          c.angle += c.spin;
+          c.tilt += 0.08;
+
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.angle);
+          ctx.scale(1, Math.cos(c.tilt));
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          ctx.restore();
+        });
+        confetti = confetti.filter(c => c.y < height + 30);
+      }
+
+      // 季節パーティクルの描画
+      if (currentSeason === 'winter' || currentSeason === 'spring' || currentSeason === 'autumn') {
         particles.forEach(p => {
           p.y += p.speedY;
           p.x += p.speedX + Math.sin(p.angle) * 0.4;
@@ -503,6 +538,7 @@
           ctx.restore();
         });
       }
+
       requestAnimationFrame(drawParticles);
     }
     drawParticles();
@@ -513,7 +549,7 @@
       if (val === '1213') {
         msg.style.display = 'block';
       } else {
-        alert('Try again! Hint: 1213');
+        alert('Try again.');
       }
     }
   </script>
