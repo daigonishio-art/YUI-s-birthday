@@ -261,6 +261,71 @@
       line-height: 1.45;
     }
 
+    /* --- Winter: 雪だるま＆積雪ギミック --- */
+    .winter-snowman {
+      position: absolute;
+      bottom: 0;
+      right: 5%;
+      width: clamp(75px, 8vw, 115px);
+      height: auto;
+      z-index: 15;
+      cursor: pointer;
+      transform-origin: bottom center;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.12));
+    }
+
+    .winter-snowman:hover {
+      transform: scale(1.12) rotate(-4deg);
+    }
+
+    /* 地面に積もっていく雪 */
+    .snow-ground {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0px;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.96), #ffffff);
+      border-radius: 50% 50% 0 0 / 18px 18px 0 0;
+      z-index: 12;
+      pointer-events: none;
+      transition: height 8s ease-out;
+      box-shadow: 0 -4px 16px rgba(255, 255, 255, 0.6);
+    }
+
+    /* Winterが表示されている間、地面の雪が26pxまでゆっくり積もる */
+    section[data-season="winter"].is-active .snow-ground {
+      height: 26px;
+    }
+
+    /* CUTOUT写真の上に積もる雪キャップ */
+    .cutout-snow-cap {
+      position: absolute;
+      top: -6px;
+      left: 8%;
+      width: 84%;
+      height: 18px;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+      transform: scaleY(0.2);
+      transform-origin: bottom center;
+      transition: opacity 2s ease 1s, transform 6s ease-out 1s;
+    }
+
+    section[data-season="winter"].is-active .cutout-snow-cap {
+      opacity: 1;
+      transform: scaleY(1);
+    }
+
+    /* 写真にホバーしたら上の雪がフワッと払われる演出 */
+    .cutout-item:hover .cutout-snow-cap {
+      opacity: 0;
+      transform: translateY(-10px) scaleY(0.5);
+      transition: all 0.3s ease;
+    }
+
     /* 夏の山のシルエット装飾 */
     .summer-mountains {
       position: absolute;
@@ -322,7 +387,8 @@
   <!-- 1. TITLE PAGE -->
   <section class="slide" data-season="title">
     <img src="images/yui_hakama.png" alt="" class="title-cutout cutout-hakama">
-    <img src="images/yui_tiger.png" alt="" class="title-cutout cutout-tiger">
+    <img src="images/yui_tiger.png" alt="" class="title-cutout cutout-tiger" style="pointer-events: auto; cursor: pointer;" onclick="goNextSlide(this)">
+    
     <img src="images/yui_helmet.png" alt="" class="title-cutout cutout-helmet">
 
     <div class="title-center" style="position: relative; z-index: 2;">
@@ -334,13 +400,17 @@
   </section>
 
   <!-- 2. 22'S WINTER -->
-  <section class="slide" data-season="winter">
+  <section class="slide" data-season="winter" id="slide-winter">
     <div class="season-body">
       <div>
         <h2 class="season-title">22's<br>Winter</h2>
       </div>
       <div class="collage-stage">
         <div class="cutout-item" style="--rot: -4deg;">
+          <!-- 写真の上に積もる雪 -->
+          <svg class="cutout-snow-cap" viewBox="0 0 200 24" preserveAspectRatio="none">
+            <path d="M5,20 Q35,2 75,12 Q115,0 155,10 Q185,4 195,20 Z" fill="#FFFFFF"/>
+          </svg>
           <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=CUTOUT+01" alt="Winter Memory 1">
           <div class="pop-card">
             <div class="pop-date">DEC 2025</div>
@@ -348,6 +418,10 @@
           </div>
         </div>
         <div class="cutout-item" style="--rot: 3deg;">
+          <!-- 写真の上に積もる雪 -->
+          <svg class="cutout-snow-cap" viewBox="0 0 200 24" preserveAspectRatio="none">
+            <path d="M5,20 Q45,4 95,14 Q140,2 195,20 Z" fill="#FFFFFF"/>
+          </svg>
           <img src="https://placehold.co/220x280/1c1c1a/f6f4ec?text=CUTOUT+02" alt="Winter Memory 2">
           <div class="pop-card">
             <div class="pop-date">JAN 2026</div>
@@ -356,6 +430,11 @@
         </div>
       </div>
     </div>
+
+    <!-- 右下の雪だるま（クリックで次の季節へ） -->
+    <img src="images/snowman.png" alt="Snowman" class="winter-snowman" onclick="goNextSlide(this)">
+    <!-- 地面に積もる雪 -->
+    <div class="snow-ground"></div>
   </section>
 
   <!-- 3. 22'S SPRING -->
@@ -529,14 +608,26 @@
 
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        if (entry.isIntersecting && isLoaded) {
-          currentSeason = entry.target.dataset.season;
-          if (currentSeason === 'title' && confetti.length === 0) {
-            spawnConfetti();
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-active');
+          if (isLoaded) {
+            currentSeason = entry.target.dataset.season;
+            if (currentSeason === 'title' && confetti.length === 0) {
+              spawnConfetti();
+            }
           }
         }
       });
     }, { threshold: 0.6 });
+
+    // モチーフクリックで次のスライドへ移動
+    function goNextSlide(el) {
+      const currentSection = el.closest('section.slide');
+      const nextSection = currentSection.nextElementSibling;
+      if (nextSection && nextSection.classList.contains('slide')) {
+        nextSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
 
     slides.forEach(s => observer.observe(s));
 
