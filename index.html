@@ -108,7 +108,7 @@
 
     body.loaded .title-center {
       opacity: 1;
-      transform: translateY(0);
+      transform: translateY(-8vh);
     }
 
     /* タイトルページの切り抜き写真 */
@@ -125,11 +125,11 @@
       opacity: 1;
     }
 
-    /* 左：袴 */
+    /* 左：袴（20%縮小） */
     .cutout-hakama {
-      left: 7%;
+      left: 8%;
       top: 16%;
-      width: clamp(130px, 15vw, 220px);
+      width: clamp(104px, 12vw, 176px);
       transform: translateY(25px) rotate(-3deg);
     }
     body.loaded .cutout-hakama {
@@ -147,10 +147,10 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* 右：ヘルメット */
+    /* 右：ヘルメット（下げて指差し位置調整） */
     .cutout-helmet {
-      right: 7%;
-      top: 24%;
+      right: 9%;
+      top: 34%;
       width: clamp(125px, 14vw, 205px);
       transform: translateY(25px) rotate(4deg);
     }
