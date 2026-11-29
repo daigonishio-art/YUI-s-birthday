@@ -1,747 +1,417 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>It's Yui's 23rd Birthday</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Mono&display=swap" rel="stylesheet">
-  
-  <style>
-    :root {
-      --bg-cream: #E6D6B8;
-      --ink-black: #1C1C1A;
-      --ink-muted: #5C5850;
-      --accent-scarlet: #D33A31;
-      --accent-blue: #6374A1;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>It's Yui's 23rd Birthday</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg-cream:#E6D6B8;--ink-black:#1C1C1A;--ink-muted:#5C5850;--accent-scarlet:#D33A31;--accent-blue:#6374A1;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{height:100%;background:var(--bg-cream);scroll-snap-type:y mandatory;scroll-behavior:smooth;overflow-x:hidden}
+body{height:100%;color:var(--ink-black);font-family:'Plus Jakarta Sans',sans-serif;overflow-x:hidden}
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+/* WebGL（背景グラデ＋クロームの23） */
+#gl{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
 
-    html, body {
-      height: 100%;
-      background-color: var(--bg-cream);
-      color: var(--ink-black);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      overflow-x: hidden;
-      scroll-snap-type: y mandatory;
-      scroll-behavior: smooth;
-    }
+/* ローディング */
+#loader{position:fixed;inset:0;background:var(--bg-cream);z-index:999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2rem;transition:opacity 2s var(--ease),visibility 2s}
+#loader.fade-out{opacity:0;visibility:hidden;pointer-events:none}
+.loader-text{font-family:'Space Mono',monospace;font-size:.85rem;letter-spacing:.2em}
+.loader-bar-wrap{width:180px;height:1.5px;background:rgba(28,28,26,.15);overflow:hidden}
+.loader-bar{width:0;height:100%;background:var(--ink-black);transition:width .08s linear}
 
-    /* ローディングオーバーレイ */
-    #loader {
-      position: fixed;
-      inset: 0;
-      background-color: var(--bg-cream);
-      z-index: 999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1.2rem;
-      transition: opacity 2.0s cubic-bezier(0.22, 1, 0.36, 1), visibility 2.0s;
-    }
+#season-canvas{position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:10}
 
-    #loader.fade-out {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
+section.slide{position:relative;width:100vw;height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:4rem 6vw;z-index:2;overflow:hidden}
 
-    .loader-text {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.85rem;
-      letter-spacing: 0.2em;
-      color: var(--ink-black);
-    }
+/* タイトル */
+.title-center{width:100%;text-align:center;opacity:0;transform:translateY(24px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+body.loaded .title-center{opacity:1;transform:translateY(-8vh)}
+.title-cutout{position:absolute;pointer-events:none;opacity:0;filter:drop-shadow(0 16px 28px rgba(0,0,0,.14));transition:opacity .9s var(--ease) .25s,transform .9s var(--ease) .25s}
+body.loaded .title-cutout{opacity:1}
+.cutout-hakama{left:8%;top:48%;width:clamp(104px,12vw,176px);transform:translateY(25px) rotate(-3deg)}
+body.loaded .cutout-hakama{transform:translateY(0) rotate(-3deg)}
+.cutout-tiger{left:50%;bottom:3%;width:clamp(242px,31vw,440px);pointer-events:auto;cursor:pointer;transform:translateX(-50%) translateY(25px)}
+body.loaded .cutout-tiger{transform:translateX(-50%) translateY(0)}
+body.loaded .cutout-tiger:hover{transition:transform .35s var(--ease),filter .35s ease;transform:translateX(-50%) translateY(-8px) scale(1.06) rotate(-2deg);filter:drop-shadow(0 24px 36px rgba(0,0,0,.2))}
+.cutout-helmet{right:7%;top:50%;width:clamp(113px,13vw,185px);transform:translateY(25px) rotate(4deg)}
+body.loaded .cutout-helmet{transform:translateY(0) rotate(4deg)}
 
-    .loader-bar-wrap {
-      width: 180px;
-      height: 1.5px;
-      background: rgba(28, 28, 26, 0.15);
-      overflow: hidden;
-    }
+.hero-title{font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(3.5rem,8.5vw,7.5rem);line-height:1.05;letter-spacing:.01em}
+.season-title{font-family:'Oswald',sans-serif;font-weight:600;font-size:clamp(3rem,7vw,6rem);line-height:1.02;letter-spacing:.01em}
 
-    .loader-bar {
-      width: 0%;
-      height: 100%;
-      background: var(--ink-black);
-      transition: width 0.08s linear;
-    }
+/* 写真コラージュ */
+.season-body{display:flex;align-items:center;justify-content:space-between;width:100%;gap:3rem}
+.collage-stage{position:relative;flex:1;display:flex;align-items:center;justify-content:flex-end;gap:2.5rem}
+.cutout-item{position:relative;cursor:pointer;transition:transform .45s var(--ease);transform:rotate(var(--rot,-3deg))}
+.cutout-item img{width:240px;height:auto;display:block;filter:drop-shadow(0 14px 24px rgba(0,0,0,.12));transition:filter .4s ease}
+.cutout-item:hover{transform:rotate(0) scale(1.1) translateY(-10px);z-index:20}
+.cutout-item:hover img{filter:drop-shadow(0 24px 36px rgba(0,0,0,.2))}
 
-    /* 背景パーティクル＆紙吹雪用キャンバス */
-    #season-canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 10;
-    }
+/* ★ Liquid Glass ポップアップ */
+.glass{position:relative;isolation:isolate;
+  background:linear-gradient(135deg,rgba(255,255,255,.34),rgba(255,255,255,.1));
+  -webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.4),inset 1.5px 1.5px 1px rgba(255,255,255,.8),inset -1px -1px 1px rgba(255,255,255,.3),0 14px 36px -8px rgba(40,30,20,.28)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,0) 35%,rgba(255,255,255,0) 72%,rgba(255,255,255,.25))}
+.pop-card{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%) translateY(12px) scale(.95);width:250px;color:var(--ink-black);padding:.9rem 1.1rem;border-radius:20px;opacity:0;pointer-events:none;transition:all .35s var(--ease)}
+.cutout-item:hover .pop-card{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}
+.pop-card .pop-date{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:.08em;opacity:.65;margin-bottom:.25rem}
+.pop-card .pop-text{font-size:.85rem;line-height:1.45}
 
-    /* 各スライド */
-    section.slide {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      scroll-snap-align: start;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 4rem 6vw;
-      z-index: 2;
-      overflow: hidden;
-    }
+/* Winter */
+.winter-snowman{position:absolute;bottom:0;right:5%;width:clamp(75px,8vw,115px);height:auto;z-index:15;cursor:pointer;transform-origin:bottom center;transition:transform .35s var(--ease);filter:drop-shadow(0 8px 16px rgba(0,0,0,.12))}
+.winter-snowman:hover{transform:scale(1.12) rotate(-4deg)}
+.snow-ground{position:absolute;bottom:0;left:0;width:100%;height:0;background:linear-gradient(to bottom,rgba(255,255,255,.96),#fff);border-radius:50% 50% 0 0/18px 18px 0 0;z-index:12;pointer-events:none;transition:height 8s ease-out;box-shadow:0 -4px 16px rgba(255,255,255,.6)}
+section[data-season="winter"].is-active .snow-ground{height:26px}
+.cutout-snow-cap{position:absolute;top:-20px;left:4%;width:92%;height:20px;z-index:5;pointer-events:none;opacity:0;transform:scaleY(.2);transform-origin:bottom center;transition:opacity 2s ease 1s,transform 6s ease-out 1s}
+section[data-season="winter"].is-active .cutout-snow-cap{opacity:1;transform:scaleY(1)}
+.cutout-item:hover .cutout-snow-cap{opacity:0;transform:translateY(-10px) scaleY(.5);transition:all .3s ease}
 
-    /* タイトル出現アニメーション用 */
-    .title-center {
-      width: 100%;
-      text-align: center;
-      opacity: 0;
-      transform: translateY(24px);
-      transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+/* Spring */
+.spring-car{position:absolute;bottom:0;left:0;width:clamp(110px,12vw,170px);height:auto;z-index:15;cursor:pointer;filter:drop-shadow(0 8px 16px rgba(0,0,0,.14));animation:driveCar 14s linear infinite;transition:filter .3s ease}
+.spring-car:hover{animation-play-state:paused;filter:drop-shadow(0 16px 24px rgba(0,0,0,.22))}
+@keyframes driveCar{0%{transform:translateX(-200px)}100%{transform:translateX(105vw)}}
 
-    body.loaded .title-center {
-      opacity: 1;
-      transform: translateY(-8vh);
-    }
+/* Summer */
+.summer-mountains{position:absolute;bottom:0;left:0;width:100%;height:180px;pointer-events:none;opacity:.12;z-index:1}
 
-    /* タイトルページの切り抜き写真 */
-    .title-cutout {
-      position: absolute;
-      pointer-events: none;
-      opacity: 0;
-      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.14));
-      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s,
-                  transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
-    }
-
-    body.loaded .title-cutout {
-      opacity: 1;
-    }
-
-    /* 左：袴（20%縮小） */
-    .cutout-hakama {
-      left: 8%;
-      top: 48%;
-      width: clamp(104px, 12vw, 176px);
-      transform: translateY(25px) rotate(-3deg);
-    }
-    body.loaded .cutout-hakama {
-      transform: translateY(0) rotate(-3deg);
-    }
-
-    /* 下中央：トラ（10%拡大＋ホバーでクイッと動くトリガー） */
-    .cutout-tiger {
-      left: 50%;
-      bottom: 3%;
-      width: clamp(242px, 31vw, 440px);
-      pointer-events: auto;
-      cursor: pointer;
-      transform: translateX(-50%) translateY(25px);
-    }
-    body.loaded .cutout-tiger {
-      transform: translateX(-50%) translateY(0);
-    }
-    body.loaded .cutout-tiger:hover {
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
-      transform: translateX(-50%) translateY(-8px) scale(1.06) rotate(-2deg);
-      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.2));
-    }
-
-    /* 右：ヘルメット（下げて指差し位置調整） */
-    .cutout-helmet {
-      right: 7%;
-      top: 50%;
-      width: clamp(113px, 13vw, 185px);
-      transform: translateY(25px) rotate(4deg);
-    }
-    body.loaded .cutout-helmet {
-      transform: translateY(0) rotate(4deg);
-    }
-    /* ▲▲▲ ここまで貼り付け ▲▲▲ */
-
-    .hero-title {
-      font-family: 'Oswald', sans-serif;
-      font-weight: 600;
-      font-size: clamp(3.5rem, 8.5vw, 7.5rem);
-      line-height: 1.05;
-      letter-spacing: 0.01em;
-    }
-
-    .hero-title span.accent {
-      display: block;
-      font-weight: 500;
-      color: var(--ink-muted);
-      font-size: clamp(2.2rem, 5vw, 4.5rem);
-      margin-top: 0.4rem;
-    }
-
-    .season-title {
-      font-family: 'Oswald', sans-serif;
-      font-weight: 600;
-      font-size: clamp(3rem, 7vw, 6rem);
-      line-height: 1.02;
-      letter-spacing: 0.01em;
-    }
-
-    /* 切り抜き写真＆ホバーポップアップ */
-    .season-body {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      gap: 3rem;
-    }
-
-    .collage-stage {
-      position: relative;
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 2.5rem;
-    }
-
-    .cutout-item {
-      position: relative;
-      cursor: pointer;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-      transform: rotate(var(--rot, -3deg));
-    }
-
-    .cutout-item img {
-      width: 240px;
-      height: auto;
-      display: block;
-      filter: drop-shadow(0 14px 24px rgba(0, 0, 0, 0.12));
-      transition: filter 0.4s ease;
-    }
-
-    .cutout-item:hover {
-      transform: rotate(0deg) scale(1.1) translateY(-10px);
-      z-index: 20;
-    }
-
-    .cutout-item:hover img {
-      filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.2));
-    }
-
-    .pop-card {
-      position: absolute;
-      bottom: -18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(12px) scale(0.95);
-      width: 250px;
-      background: var(--ink-black);
-      color: var(--bg-cream);
-      padding: 0.9rem 1.1rem;
-      border-radius: 14px;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.16);
-    }
-
-    .cutout-item:hover .pop-card {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
-    }
-
-    .pop-card .pop-date {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.68rem;
-      letter-spacing: 0.08em;
-      opacity: 0.65;
-      margin-bottom: 0.25rem;
-    }
-
-    .pop-card .pop-text {
-      font-size: 0.85rem;
-      line-height: 1.45;
-    }
-
-    /* --- Winter: 雪だるま＆積雪ギミック --- */
-    .winter-snowman {
-      position: absolute;
-      bottom: 0;
-      right: 5%;
-      width: clamp(75px, 8vw, 115px);
-      height: auto;
-      z-index: 15;
-      cursor: pointer;
-      transform-origin: bottom center;
-      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.12));
-    }
-
-    .winter-snowman:hover {
-      transform: scale(1.12) rotate(-4deg);
-    }
-
-    /* 地面に積もっていく雪 */
-    .snow-ground {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 0px;
-      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.96), #ffffff);
-      border-radius: 50% 50% 0 0 / 18px 18px 0 0;
-      z-index: 12;
-      pointer-events: none;
-      transition: height 8s ease-out;
-      box-shadow: 0 -4px 16px rgba(255, 255, 255, 0.6);
-    }
-
-    /* Winterが表示されている間、地面の雪が26pxまでゆっくり積もる */
-    section[data-season="winter"].is-active .snow-ground {
-      height: 26px;
-    }
-
-    /* CUTOUT写真の上に積もる雪キャップ */
-    .cutout-snow-cap {
-      position: absolute;
-      top: -20px;
-      left: 4%;
-      width: 92%;
-      height: 20px;
-      z-index: 5;
-      pointer-events: none;
-      opacity: 0;
-      transform: scaleY(0.2);
-      transform-origin: bottom center;
-      transition: opacity 2s ease 1s, transform 6s ease-out 1s;
-    }
-
-    section[data-season="winter"].is-active .cutout-snow-cap {
-      opacity: 1;
-      transform: scaleY(1);
-    }
-
-    /* 写真にホバーしたら上の雪がフワッと払われる演出 */
-    .cutout-item:hover .cutout-snow-cap {
-      opacity: 0;
-      transform: translateY(-10px) scaleY(0.5);
-      transition: all 0.3s ease;
-    }
-
-    /* --- Spring: 画面下を走る車 --- */
-    .spring-car {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: clamp(110px, 12vw, 170px);
-      height: auto;
-      z-index: 15;
-      cursor: pointer;
-      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.14));
-      animation: driveCar 14s linear infinite;
-      transition: filter 0.3s ease;
-    }
-
-    /* ホバーしたら車がピタッと止まって少し浮く */
-    .spring-car:hover {
-      animation-play-state: paused;
-      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.22));
-    }
-
-    /* 左から右へ走るアニメーション（右から左にしたい場合は 105vw と -200px を逆にする） */
-    @keyframes driveCar {
-      0% {
-        transform: translateX(-200px);
-      }
-      100% {
-        transform: translateX(105vw);
-      }
-    }
-
-    /* 夏の山のシルエット装飾 */
-    .summer-mountains {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      height: 180px;
-      pointer-events: none;
-      opacity: 0.12;
-      z-index: 1;
-    }
-
-    /* パスワードセクション（??）用 */
-    .secret-box {
-      margin-top: 2rem;
-      display: flex;
-      gap: 0.75rem;
-    }
-
-    .secret-input {
-      background: transparent;
-      border: 1.5px solid var(--ink-black);
-      border-radius: 999px;
-      padding: 0.75rem 1.4rem;
-      font-family: 'Space Mono', monospace;
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .secret-btn {
-      background: var(--ink-black);
-      color: var(--bg-cream);
-      border: none;
-      border-radius: 999px;
-      padding: 0.75rem 1.6rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: transform 0.2s ease;
-    }
-
-    .secret-btn:hover {
-      transform: scale(1.04);
-    }
-  </style>
+/* Secret */
+.secret-box{margin-top:2rem;display:inline-flex;gap:.75rem;padding:.6rem;border-radius:999px}
+.secret-input{background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:.75rem 1.4rem;font-family:'Space Mono',monospace;font-size:.9rem;outline:none;color:var(--ink-black)}
+.secret-btn{background:var(--ink-black);color:var(--bg-cream);border:none;border-radius:999px;padding:.75rem 1.6rem;font-weight:600;cursor:pointer;transition:transform .2s ease}
+.secret-btn:hover{transform:scale(1.04)}
+@media (max-width:700px){.season-body{flex-direction:column;align-items:flex-start;gap:1.5rem}.collage-stage{justify-content:flex-start}.cutout-item img{width:170px}}
+@media (prefers-reduced-motion:reduce){.spring-car{animation:none}}
+</style>
 </head>
 <body>
 
-  <!-- ローディング画面 -->
-  <div id="loader">
-    <div class="loader-text" id="loader-percent">LOADING 0%</div>
-    <div class="loader-bar-wrap">
-      <div class="loader-bar" id="loader-bar"></div>
+<div id="loader">
+  <div class="loader-text" id="loader-percent">LOADING 0%</div>
+  <div class="loader-bar-wrap"><div class="loader-bar" id="loader-bar"></div></div>
+</div>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+<canvas id="season-canvas"></canvas>
+<svg id="defs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+
+<!-- 1. TITLE -->
+<section class="slide" data-season="title">
+  <img src="images/yui_hakama.png" alt="" class="title-cutout cutout-hakama">
+  <img src="images/yui_tiger.png" alt="" class="title-cutout cutout-tiger" onclick="goNextSlide(this)">
+  <img src="images/yui_helmet.png" alt="" class="title-cutout cutout-helmet">
+  <div class="title-center" style="position:relative;z-index:2">
+    <h1 class="hero-title">It's Yui's 23rd<br>Happy Birthday !!</h1>
+  </div>
+</section>
+
+<!-- 2. WINTER -->
+<section class="slide" data-season="winter" id="slide-winter">
+  <div class="season-body">
+    <div><h2 class="season-title">22's<br>Winter</h2></div>
+    <div class="collage-stage">
+      <div class="cutout-item" style="--rot:-4deg">
+        <svg class="cutout-snow-cap" viewBox="0 0 200 24" preserveAspectRatio="none"><path d="M5,20 Q35,2 75,12 Q115,0 155,10 Q185,4 195,20 Z" fill="#FFF"/></svg>
+        <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=CUTOUT+01" alt="Winter Memory 1">
+        <div class="pop-card glass" data-glass="20,16,16"><div class="pop-date">DEC 2025</div><div class="pop-text">Caption here.</div></div>
+      </div>
+      <div class="cutout-item" style="--rot:3deg">
+        <svg class="cutout-snow-cap" viewBox="0 0 200 24" preserveAspectRatio="none"><path d="M5,20 Q45,4 95,14 Q140,2 195,20 Z" fill="#FFF"/></svg>
+        <img src="https://placehold.co/220x280/1c1c1a/f6f4ec?text=CUTOUT+02" alt="Winter Memory 2">
+        <div class="pop-card glass" data-glass="20,16,16"><div class="pop-date">JAN 2026</div><div class="pop-text">Caption here.</div></div>
+      </div>
     </div>
   </div>
+  <img src="images/snowman2.png" alt="Snowman" class="winter-snowman" onclick="goNextSlide(this)">
+  <div class="snow-ground"></div>
+</section>
 
-  <!-- パーティクル＆紙吹雪キャンバス -->
-  <canvas id="season-canvas"></canvas>
-
-  <!-- 1. TITLE PAGE -->
-  <section class="slide" data-season="title">
-    <img src="images/yui_hakama.png" alt="" class="title-cutout cutout-hakama">
-    <img src="images/yui_tiger.png" alt="" class="title-cutout cutout-tiger" onclick="goNextSlide(this)">
-    <img src="images/yui_helmet.png" alt="" class="title-cutout cutout-helmet">
-
-    <div class="title-center" style="position: relative; z-index: 2;">
-      <h1 class="hero-title">
-        It's Yui's 23rd<br>
-        Happy Birthday !!
-      </h1>
-    </div>
-  </section>
-
-  <!-- 2. 22'S WINTER -->
-  <section class="slide" data-season="winter" id="slide-winter">
-    <div class="season-body">
-      <div>
-        <h2 class="season-title">22's<br>Winter</h2>
-      </div>
-      <div class="collage-stage">
-        <div class="cutout-item" style="--rot: -4deg;">
-          <!-- 写真の上に積もる雪 -->
-          <svg class="cutout-snow-cap" viewBox="0 0 200 24" preserveAspectRatio="none">
-            <path d="M5,20 Q35,2 75,12 Q115,0 155,10 Q185,4 195,20 Z" fill="#FFFFFF"/>
-          </svg>
-          <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=CUTOUT+01" alt="Winter Memory 1">
-          <div class="pop-card">
-            <div class="pop-date">DEC 2025</div>
-            <div class="pop-text">Caption here.</div>
-          </div>
-        </div>
-        <div class="cutout-item" style="--rot: 3deg;">
-          <!-- 写真の上に積もる雪 -->
-          <svg class="cutout-snow-cap" viewBox="0 0 200 24" preserveAspectRatio="none">
-            <path d="M5,20 Q45,4 95,14 Q140,2 195,20 Z" fill="#FFFFFF"/>
-          </svg>
-          <img src="https://placehold.co/220x280/1c1c1a/f6f4ec?text=CUTOUT+02" alt="Winter Memory 2">
-          <div class="pop-card">
-            <div class="pop-date">JAN 2026</div>
-            <div class="pop-text">Caption here.</div>
-          </div>
-        </div>
+<!-- 3. SPRING -->
+<section class="slide" data-season="spring">
+  <div class="season-body">
+    <div><h2 class="season-title">22's<br>Spring</h2></div>
+    <div class="collage-stage">
+      <div class="cutout-item" style="--rot:2deg">
+        <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=SPRING+01" alt="Spring Memory">
+        <div class="pop-card glass" data-glass="20,16,16"><div class="pop-date">APR 2026</div><div class="pop-text">Caption here.</div></div>
       </div>
     </div>
+  </div>
+  <img src="images/car_colored.png" alt="Spring Car" class="spring-car" onclick="goNextSlide(this)">
+</section>
 
-    <!-- 右下の雪だるま（クリックで次の季節へ） -->
-    <img src="images/snowman2.png" alt="Snowman" class="winter-snowman" onclick="goNextSlide(this)">
-    <!-- 地面に積もる雪 -->
-    <div class="snow-ground"></div>
-  </section>
-
-  <!-- 3. 22'S SPRING -->
-  <section class="slide" data-season="spring">
-    <div class="season-body">
-      <div>
-        <h2 class="season-title">22's<br>Spring</h2>
-      </div>
-      <div class="collage-stage">
-        <div class="cutout-item" style="--rot: 2deg;">
-          <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=SPRING+01" alt="Spring Memory">
-          <div class="pop-card">
-            <div class="pop-date">APR 2026</div>
-            <div class="pop-text">Caption here.</div>
-          </div>
-        </div>
+<!-- 4. SUMMER -->
+<section class="slide" data-season="summer">
+  <div class="season-body" style="z-index:2">
+    <div><h2 class="season-title">22's<br>Summer</h2></div>
+    <div class="collage-stage">
+      <div class="cutout-item" style="--rot:-3deg">
+        <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=SUMMER+01" alt="Summer Memory">
+        <div class="pop-card glass" data-glass="20,16,16"><div class="pop-date">AUG 2026</div><div class="pop-text">Caption here.</div></div>
       </div>
     </div>
+  </div>
+  <svg class="summer-mountains" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0,200 L0,130 L220,40 L480,150 L760,20 L1050,140 L1200,70 L1200,200 Z" fill="#1C1C1A"/></svg>
+</section>
 
-    <!-- 画面下を走るブルーの車（クリックでSummerへ） -->
-    <img src="images/car_colored.png" alt="Spring Car" class="spring-car" onclick="goNextSlide(this)">
-  </section>
-
-  <!-- 4. 22'S SUMMER -->
-  <section class="slide" data-season="summer">
-    <div class="season-body" style="z-index: 2;">
-      <div>
-        <h2 class="season-title">22's<br>Summer</h2>
-      </div>
-      <div class="collage-stage">
-        <div class="cutout-item" style="--rot: -3deg;">
-          <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=SUMMER+01" alt="Summer Memory">
-          <div class="pop-card">
-            <div class="pop-date">AUG 2026</div>
-            <div class="pop-text">Caption here.</div>
-          </div>
-        </div>
+<!-- 5. AUTUMN -->
+<section class="slide" data-season="autumn">
+  <div class="season-body">
+    <div><h2 class="season-title">22's<br>Autumn</h2></div>
+    <div class="collage-stage">
+      <div class="cutout-item" style="--rot:4deg">
+        <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=AUTUMN+01" alt="Autumn Memory">
+        <div class="pop-card glass" data-glass="20,16,16"><div class="pop-date">NOV 2026</div><div class="pop-text">Caption here.</div></div>
       </div>
     </div>
-    <svg class="summer-mountains" viewBox="0 0 1200 200" preserveAspectRatio="none">
-      <path d="M0,200 L0,130 L220,40 L480,150 L760,20 L1050,140 L1200,70 L1200,200 Z" fill="#1C1C1A"/>
-    </svg>
-  </section>
+  </div>
+</section>
 
-  <!-- 5. 22'S AUTUMN -->
-  <section class="slide" data-season="autumn">
-    <div class="season-body">
-      <div>
-        <h2 class="season-title">22's<br>Autumn</h2>
-      </div>
-      <div class="collage-stage">
-        <div class="cutout-item" style="--rot: 4deg;">
-          <img src="https://placehold.co/240x300/1c1c1a/f6f4ec?text=AUTUMN+01" alt="Autumn Memory">
-          <div class="pop-card">
-            <div class="pop-date">NOV 2026</div>
-            <div class="pop-text">Caption here.</div>
-          </div>
-        </div>
-      </div>
+<!-- 6. NOW YOU ARE 23（右側にクロームの液体オブジェが出現） -->
+<section class="slide" data-season="age">
+  <div><h2 class="hero-title">Now you are 23 !!</h2></div>
+</section>
+
+<!-- 7. ?? -->
+<section class="slide" data-season="secret">
+  <div>
+    <h2 class="season-title">??</h2>
+    <div class="secret-box glass" data-glass="40,24,20">
+      <input type="password" id="pass-input" class="secret-input" placeholder="Passcode">
+      <button class="secret-btn" onclick="unlockSecret()">Unlock →</button>
     </div>
-  </section>
+    <p id="secret-msg" style="margin-top:1.5rem;font-weight:500;display:none">Unlocked.</p>
+  </div>
+</section>
 
-  <!-- 6. NOW YOU ARE 23 -->
-  <section class="slide" data-season="none">
-    <div>
-      <h2 class="hero-title">Now you are 23 !!</h2>
-    </div>
-  </section>
+<!-- 8. END -->
+<section class="slide" data-season="end">
+  <div style="text-align:center">
+    <p style="font-family:'Space Mono',monospace;font-size:.8rem;letter-spacing:.15em;color:var(--ink-muted);margin-bottom:1rem">FOR</p>
+    <h2 class="hero-title" style="margin-bottom:2rem">Yui</h2>
+    <p style="font-family:'Space Mono',monospace;font-size:.75rem;color:var(--ink-muted);line-height:1.8">Produced by Daigo • December 2026<br>All memories reserved.</p>
+  </div>
+</section>
 
-  <!-- 7. ?? (SECRET / PASSWORD) -->
-  <section class="slide" data-season="none">
-    <div>
-      <h2 class="season-title">??</h2>
-      <div class="secret-box">
-        <input type="password" id="pass-input" class="secret-input" placeholder="Passcode">
-        <button class="secret-btn" onclick="unlockSecret()">Unlock →</button>
-      </div>
-      <p id="secret-msg" style="margin-top: 1.5rem; font-weight: 500; display: none;">
-        Unlocked.
-      </p>
-    </div>
-  </section>
+<!-- ========== 元のロジック（ほぼそのまま） ========== -->
+<script>
+const slides=document.querySelectorAll('.slide');
+let currentSeason='none',isLoaded=false;
+const root=document.documentElement;
+const canvas=document.getElementById('season-canvas'),ctx=canvas.getContext('2d');
+let width,height;
+function resize(){width=canvas.width=innerWidth;height=canvas.height=innerHeight}
+addEventListener('resize',resize);resize();
 
-  <!-- 8. END CREDIT -->
-  <section class="slide" data-season="none">
-    <div style="text-align: center;">
-      <p style="font-family: 'Space Mono', monospace; font-size: 0.8rem; letter-spacing: 0.15em; color: var(--ink-muted); margin-bottom: 1rem;">FOR</p>
-      <h2 class="hero-title" style="margin-bottom: 2rem;">Yui</h2>
-      <p style="font-family: 'Space Mono', monospace; font-size: 0.75rem; color: var(--ink-muted); line-height: 1.8;">
-        Produced by Daigo • December 2026<br>
-        All memories reserved.
-      </p>
-    </div>
-  </section>
+const particles=Array.from({length:45},()=>({x:Math.random()*width,y:Math.random()*height,r:Math.random()*4+2,speedY:Math.random()*1.2+.4,speedX:Math.random()-.5,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.03}));
+const confettiColors=['#D4AF37','#C85A32','#6B8E6B','#1C1C1A','#E29578'];
+let confetti=[];
+function spawnConfetti(){
+  confetti=Array.from({length:90},()=>({x:Math.random()*width,y:Math.random()*-height*.6-20,w:Math.random()*8+5,h:Math.random()*4+3,color:confettiColors[Math.floor(Math.random()*confettiColors.length)],speedY:Math.random()*2.5+1.5,speedX:(Math.random()-.5)*2,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*.1,tilt:Math.random()*Math.PI}));
+}
 
-  <script>
-    const slides = document.querySelectorAll('.slide');
-    let currentSeason = 'none';
-    let isLoaded = false;
+addEventListener('DOMContentLoaded',()=>{
+  const loader=document.getElementById('loader'),percentEl=document.getElementById('loader-percent'),barEl=document.getElementById('loader-bar');
+  const duration=2000,startTime=performance.now();
+  function updateLoader(now){
+    const ratio=Math.min((now-startTime)/duration,1),progress=Math.floor((1-Math.pow(1-ratio,2))*100);
+    percentEl.textContent=`LOADING ${progress}%`;barEl.style.width=`${progress}%`;
+    if(ratio<1)requestAnimationFrame(updateLoader);
+    else setTimeout(()=>{loader.classList.add('fade-out');document.body.classList.add('loaded');isLoaded=true;currentSeason='title';root.dataset.season=currentSeason;spawnConfetti()},150);
+  }
+  requestAnimationFrame(updateLoader);
+});
 
-    const canvas = document.getElementById('season-canvas');
-    const ctx = canvas.getContext('2d');
-    let width, height;
-
-    function resize() {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    // 季節パーティクル
-    const particles = Array.from({ length: 45 }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: Math.random() * 4 + 2,
-      speedY: Math.random() * 1.2 + 0.4,
-      speedX: Math.random() * 1 - 0.5,
-      angle: Math.random() * Math.PI * 2,
-      spin: (Math.random() - 0.5) * 0.03
-    }));
-
-    // タイトル用紙吹雪（Confetti）
-    const confettiColors = ['#D4AF37', '#C85A32', '#6B8E6B', '#1C1C1A', '#E29578'];
-    let confetti = [];
-
-    function spawnConfetti() {
-      confetti = Array.from({ length: 90 }, () => ({
-        x: Math.random() * width,
-        y: Math.random() * -height * 0.6 - 20,
-        w: Math.random() * 8 + 5,
-        h: Math.random() * 4 + 3,
-        color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
-        speedY: Math.random() * 2.5 + 1.5,
-        speedX: (Math.random() - 0.5) * 2,
-        angle: Math.random() * Math.PI * 2,
-        spin: (Math.random() - 0.5) * 0.1,
-        tilt: Math.random() * Math.PI
-      }));
-    }
-
-    // ローディング制御（きっちり2.0秒）
-    window.addEventListener('DOMContentLoaded', () => {
-      const loader = document.getElementById('loader');
-      const percentEl = document.getElementById('loader-percent');
-      const barEl = document.getElementById('loader-bar');
-      const duration = 2000;
-      const startTime = performance.now();
-
-      function updateLoader(now) {
-        const elapsed = now - startTime;
-        const ratio = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - ratio, 2);
-        const progress = Math.floor(eased * 100);
-
-        percentEl.textContent = `LOADING ${progress}%`;
-        barEl.style.width = `${progress}%`;
-
-        if (ratio < 1) {
-          requestAnimationFrame(updateLoader);
-        } else {
-          setTimeout(() => {
-            loader.classList.add('fade-out');
-            document.body.classList.add('loaded');
-            isLoaded = true;
-            currentSeason = 'title';
-            spawnConfetti();
-          }, 150);
-        }
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add('is-active');
+      if(isLoaded){
+        currentSeason=entry.target.dataset.season;
+        root.dataset.season=currentSeason;               // WebGL側に季節を伝える
+        if((currentSeason==='title'||currentSeason==='age')&&confetti.length===0)spawnConfetti();
       }
+    }
+  });
+},{threshold:.6});
+slides.forEach(s=>observer.observe(s));
 
-      requestAnimationFrame(updateLoader);
+function goNextSlide(el){
+  const next=el.closest('section.slide').nextElementSibling;
+  if(next&&next.classList.contains('slide'))next.scrollIntoView({behavior:'smooth'});
+}
+
+function drawParticles(){
+  ctx.clearRect(0,0,width,height);
+  if(confetti.length>0){
+    confetti.forEach(c=>{
+      c.y+=c.speedY;c.x+=c.speedX+Math.sin(c.angle)*.6;c.angle+=c.spin;c.tilt+=.08;
+      ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.angle);ctx.scale(1,Math.cos(c.tilt));
+      ctx.fillStyle=c.color;ctx.fillRect(-c.w/2,-c.h/2,c.w,c.h);ctx.restore();
     });
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-active');
-          if (isLoaded) {
-            currentSeason = entry.target.dataset.season;
-            if (currentSeason === 'title' && confetti.length === 0) {
-              spawnConfetti();
-            }
-          }
-        }
-      });
-    }, { threshold: 0.6 });
-
-    // モチーフクリックで次のスライドへ移動
-    function goNextSlide(el) {
-      const currentSection = el.closest('section.slide');
-      const nextSection = currentSection.nextElementSibling;
-      if (nextSection && nextSection.classList.contains('slide')) {
-        nextSection.scrollIntoView({ behavior: 'smooth' });
+    confetti=confetti.filter(c=>c.y<height+30);
+  }
+  if(['winter','spring','autumn'].includes(currentSeason)){
+    particles.forEach(p=>{
+      p.y+=p.speedY;p.x+=p.speedX+Math.sin(p.angle)*.4;p.angle+=p.spin;
+      if(p.y>height){p.y=-10;p.x=Math.random()*width}
+      if(p.x>width)p.x=0;if(p.x<0)p.x=width;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
+      if(currentSeason==='winter'){
+        ctx.fillStyle='rgba(255,255,255,.9)';ctx.shadowColor='rgba(0,0,0,.08)';ctx.shadowBlur=4;
+        ctx.beginPath();ctx.arc(0,0,p.r,0,Math.PI*2);ctx.fill();
+      }else if(currentSeason==='spring'){
+        ctx.fillStyle='rgba(244,180,194,.75)';ctx.beginPath();ctx.ellipse(0,0,p.r*1.6,p.r*.9,0,0,Math.PI*2);ctx.fill();
+      }else{
+        ctx.fillStyle=p.r>4?'rgba(198,81,47,.75)':'rgba(218,152,56,.75)';ctx.beginPath();ctx.ellipse(0,0,p.r*1.8,p.r,0,0,Math.PI*2);ctx.fill();
       }
+      ctx.restore();
+    });
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+function unlockSecret(){
+  const val=document.getElementById('pass-input').value,msg=document.getElementById('secret-msg');
+  if(val==='1213')msg.style.display='block';else alert('Try again.');
+}
+</script>
+
+<!-- ========== 追加：Three.js（グラデ背景 / クローム / リキッドガラス） ========== -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from "three";
+
+/* ---------- Liquid Glass（Chromiumは屈折、他はすりガラス） ---------- */
+const defs=document.getElementById("defs");
+function buildGlass(el,i){
+  const [radius,bevel,scale]=el.dataset.glass.split(",").map(Number);
+  const w=Math.round(el.offsetWidth),h=Math.round(el.offsetHeight);if(!w||!h)return;
+  const c=document.createElement("canvas");c.width=w;c.height=h;
+  const cx=c.getContext("2d"),img=cx.createImageData(w,h),d=img.data,r=Math.min(radius,w/2,h/2);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const px=x-w/2+.5,py=y-h/2+.5,qx=Math.abs(px)-(w/2-r),qy=Math.abs(py)-(h/2-r);
+    const ox=Math.max(qx,0),oy=Math.max(qy,0),out=Math.hypot(ox,oy);
+    const dist=-(out+Math.min(Math.max(qx,qy),0)-r);let vx=0,vy=0;
+    if(dist<bevel){
+      const t=1-Math.max(dist,0)/bevel,s=t*t*t;let nx,ny;
+      if(out>0){nx=Math.sign(px)*ox/out;ny=Math.sign(py)*oy/out}
+      else if(qx>qy){nx=Math.sign(px);ny=0}else{nx=0;ny=Math.sign(py)}
+      vx=-nx*s;vy=-ny*s;
     }
+    const k=(y*w+x)*4;d[k]=128+vx*127;d[k+1]=128+vy*127;d[k+2]=128;d[k+3]=255;
+  }
+  cx.putImageData(img,0,0);
+  const id="lg"+i;let f=document.getElementById(id);
+  if(!f){f=document.createElementNS("http://www.w3.org/2000/svg","filter");f.id=id;defs.appendChild(f)}
+  f.setAttribute("filterUnits","userSpaceOnUse");f.setAttribute("color-interpolation-filters","sRGB");
+  f.setAttribute("x",0);f.setAttribute("y",0);f.setAttribute("width",w);f.setAttribute("height",h);
+  f.innerHTML=`<feImage href="${c.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="" scale="${scale}" xChannelSelector="R" yChannelSelector="G"/>`;
+  f.firstChild.setAttribute("result","map");f.lastChild.setAttribute("in2","map");
+  const v=`url(#${id}) blur(2px) saturate(1.7) brightness(1.06)`;el.style.backdropFilter=v;el.style.webkitBackdropFilter=v;
+}
+if(/Chrome\//.test(navigator.userAgent)){
+  document.querySelectorAll("[data-glass]").forEach((el,i)=>{
+    let tm;new ResizeObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>buildGlass(el,i),100)}).observe(el);
+  });
+}
 
-    slides.forEach(s => observer.observe(s));
+/* ---------- WebGL ---------- */
+const canvas=document.getElementById("gl");let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:"high-performance"})}catch(e){console.warn(e)}
+if(renderer){
+  renderer.autoClear=false;renderer.setClearColor(0x000000,0);renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+  const T={value:0};
+  const col=h=>new THREE.Color(h);
+  const PAL={ // [ベース, 中間, ハイライト]
+    title:["#E6D6B8","#F0B79A","#8FA3D6"], winter:["#E4ECF6","#B4C8E8","#F7F3EA"],
+    spring:["#F6D2D9","#F3E5CB","#BFD9C4"], summer:["#A9CDEF","#F6DDB0","#F2A65A"],
+    autumn:["#EBD3A6","#E39A55","#C9573A"], age:["#E3CDF2","#F6C6A6","#A9BCF0"],
+    secret:["#D9D2EE","#B9C4EE","#F0C9C0"], end:["#E6D6B8","#EFC3A5","#B9C2E6"]
+  };
+  const U={t:T,c1:{value:col(PAL.title[0])},c2:{value:col(PAL.title[1])},c3:{value:col(PAL.title[2])}};
 
-    function drawParticles() {
-      ctx.clearRect(0, 0, width, height);
+  /* 背景：うねるメッシュグラデーション（季節ごとに色がゆっくり遷移） */
+  const bgS=new THREE.Scene(),bgC=new THREE.PerspectiveCamera(50,1,.1,100);bgC.position.z=4.2;
+  const bg=new THREE.Mesh(new THREE.PlaneGeometry(22,14,110,70),new THREE.ShaderMaterial({
+    uniforms:U,
+    vertexShader:`uniform float t;varying vec3 vN;varying float vH;
+      float h(vec2 p){return sin(p.x*.42+t*.3)*.62+sin(p.y*.58-t*.24+p.x*.18)*.5+sin((p.x+p.y)*.28+t*.18)*.7+sin(length(p-vec2(2.,-1.))*.5-t*.34)*.55;}
+      void main(){vec2 p=position.xy;float e=.06,k=.36;
+        float dx=(h(p+vec2(e,0.))-h(p-vec2(e,0.)))*k/(2.*e),dy=(h(p+vec2(0.,e))-h(p-vec2(0.,e)))*k/(2.*e);
+        vN=normalize(vec3(-dx,-dy,1.));vH=h(p)/2.4;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(p,h(p)*k,1.);}`,
+    fragmentShader:`precision highp float;uniform float t;uniform vec3 c1,c2,c3;varying vec3 vN;varying float vH;
+      float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+      void main(){float a=clamp(vH*.5+.5,0.,1.);
+        vec3 c=mix(c1,c2,smoothstep(.2,.6,a));c=mix(c,c3,smoothstep(.5,.95,a));
+        float d=dot(normalize(vN),normalize(vec3(.4,.6,.8)));c*=.92+.14*d;
+        c+=(hs(gl_FragCoord.xy+fract(t)*37.)-.5)*.03;gl_FragColor=vec4(c,1.);}`
+  }));
+  bg.rotation.x=-.18;bgS.add(bg);
 
-      // 紙吹雪の描画
-      if (confetti.length > 0) {
-        confetti.forEach((c) => {
-          c.y += c.speedY;
-          c.x += c.speedX + Math.sin(c.angle) * 0.6;
-          c.angle += c.spin;
-          c.tilt += 0.08;
+  /* クロームの液体オブジェ（"Now you are 23" で出現） */
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,50);cam.position.z=6;
+  const uM={value:new THREE.Vector2()};
+  const blob=new THREE.Mesh(new THREE.IcosahedronGeometry(1,40),new THREE.ShaderMaterial({
+    uniforms:{t:T,uM},
+    vertexShader:`uniform float t;varying vec3 vN;varying vec3 vV;
+      vec3 dp(vec3 p){vec3 q=normalize(p);
+        float f=(sin(q.x*2.4+t*.7+sin(q.y*1.8+t*.4))+sin(q.y*2.8-t*.55+sin(q.z*2.))+sin(q.z*2.2+t*.6)+sin((q.x+q.y+q.z)*1.7+t*.45))*.25;
+        return q*(1.+.26*f);}
+      void main(){vec3 p0=dp(position);
+        vec3 ax=abs(position.y)<.95*length(position)?vec3(0.,1.,0.):vec3(1.,0.,0.);
+        vec3 tA=normalize(cross(position,ax)),tB=normalize(cross(position,tA));float e=.012;
+        vec3 n=normalize(cross(dp(position+tA*e)-p0,dp(position+tB*e)-p0));if(dot(n,p0)<0.)n=-n;
+        vec4 mv=modelViewMatrix*vec4(p0,1.);vN=normalize(normalMatrix*n);vV=-mv.xyz;gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`precision highp float;uniform float t;uniform vec2 uM;varying vec3 vN;varying vec3 vV;
+      vec3 env(vec3 r,vec3 L){float y=r.y*.5+.5;
+        vec3 c=mix(vec3(1.,.72,.5),vec3(.72,.55,1.),smoothstep(0.,.45,y));
+        c=mix(c,vec3(.55,.75,1.),smoothstep(.4,.8,y));c=mix(c,vec3(.95,.97,1.),smoothstep(.8,1.,y));
+        c*=1.-.6*smoothstep(.8,1.,sin(r.y*5.+r.x*2.+t*.2));
+        c+=smoothstep(.88,.99,sin(r.x*3.6+r.y*2.4+t*.25))*1.2;
+        c+=pow(max(dot(r,L),0.),48.)*3.+pow(max(dot(r,L),0.),6.)*.2;return c;}
+      void main(){vec3 N=normalize(vN),V=normalize(vV);vec3 L=normalize(vec3(uM.x*1.4,uM.y*1.2+.3,.9));
+        vec3 c=env(reflect(-V,N),L);float nv=clamp(dot(N,V),0.,1.),fr=pow(1.-nv,3.);
+        c=mix(c*.9,c*1.1+vec3(.5,.6,1.)*.3,fr);c+=.07*cos(6.2831*(nv*1.3+vec3(0.,.33,.67)));
+        gl_FragColor=vec4(pow(c,vec3(.95)),1.);}`
+  }));
+  sc.add(blob);
 
-          ctx.save();
-          ctx.translate(c.x, c.y);
-          ctx.rotate(c.angle);
-          ctx.scale(1, Math.cos(c.tilt));
-          ctx.fillStyle = c.color;
-          ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
-          ctx.restore();
-        });
-        confetti = confetti.filter(c => c.y < height + 30);
-      }
+  let aspect=1;
+  function rs(){const w=innerWidth,h=innerHeight;aspect=w/h;renderer.setSize(w,h,false);
+    bgC.aspect=cam.aspect=aspect;bgC.updateProjectionMatrix();cam.updateProjectionMatrix();}
+  addEventListener("resize",rs);rs();
 
-      // 季節パーティクルの描画
-      if (currentSeason === 'winter' || currentSeason === 'spring' || currentSeason === 'autumn') {
-        particles.forEach(p => {
-          p.y += p.speedY;
-          p.x += p.speedX + Math.sin(p.angle) * 0.4;
-          p.angle += p.spin;
+  const tgt=new THREE.Vector2(),cur=new THREE.Vector2();
+  addEventListener("pointermove",e=>tgt.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight*2-1)),{passive:true});
 
-          if (p.y > height) { p.y = -10; p.x = Math.random() * width; }
-          if (p.x > width) p.x = 0;
-          if (p.x < 0) p.x = width;
-
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.angle);
-
-          if (currentSeason === 'winter') {
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.08)';
-            ctx.shadowBlur = 4;
-            ctx.beginPath();
-            ctx.arc(0, 0, p.r, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (currentSeason === 'spring') {
-            ctx.fillStyle = 'rgba(244, 180, 194, 0.75)';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.r * 1.6, p.r * 0.9, 0, 0, Math.PI * 2);
-            ctx.fill();
-          } else if (currentSeason === 'autumn') {
-            ctx.fillStyle = p.r > 4 ? 'rgba(198, 81, 47, 0.75)' : 'rgba(218, 152, 56, 0.75)';
-            ctx.beginPath();
-            ctx.ellipse(0, 0, p.r * 1.8, p.r, 0, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-        });
-      }
-
-      requestAnimationFrame(drawParticles);
-    }
-    drawParticles();
-
-    function unlockSecret() {
-      const val = document.getElementById('pass-input').value;
-      const msg = document.getElementById('secret-msg');
-      if (val === '1213') {
-        msg.style.display = 'block';
-      } else {
-        alert('Try again.');
-      }
-    }
-  </script>
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let last=performance.now(),tt=0,run=true,show=0;
+  document.addEventListener("visibilitychange",()=>{run=!document.hidden;last=performance.now();if(run)requestAnimationFrame(frame)});
+  const tc=[new THREE.Color(),new THREE.Color(),new THREE.Color()];
+  function frame(now){
+    if(!run)return;
+    const dt=Math.min((now-last)/1000,.05);last=now;tt+=dt*(reduce?.15:1);T.value=tt;
+    const k=1-Math.pow(.001,dt),season=document.documentElement.dataset.season||"title",pal=PAL[season]||PAL.title,kc=1-Math.pow(.25,dt);
+    ["c1","c2","c3"].forEach((n,i)=>U[n].value.lerp(tc[i].set(pal[i]),kc));   // 季節で色がゆっくり変化
+    cur.lerp(tgt,k*.9);uM.value.copy(cur);
+    show+=((season==="age"?1:0)-show)*(1-Math.pow(.02,dt));                 // 出現/退場のイージング
+    const s=(aspect<.8?.8:.95)*show;blob.visible=show>.01;blob.scale.setScalar(Math.max(s,.0001));
+    blob.position.set(aspect<.8?0:aspect*.95,aspect<.8?-.9:0,0);
+    blob.rotation.y=cur.x*.6+tt*.14;blob.rotation.x=-cur.y*.5+Math.sin(tt*.2)*.15;
+    bgC.position.x=cur.x*.2;bgC.position.y=cur.y*.12;bgC.lookAt(0,0,0);
+    renderer.clear();renderer.render(bgS,bgC);
+    if(blob.visible){renderer.clearDepth();renderer.render(sc,cam)}
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
 </body>
 </html>
